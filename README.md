@@ -49,7 +49,7 @@ Touch screens get a stick and buttons.
 
 ## What is real and what is not
 
-- Building outlines, doors, planting beds and more than 4,600 trees with their species come from public survey layers; the ground follows the 2023 USGS lidar survey.
+- Building outlines, doors, planting beds and more than 4,600 trees with their species come from public survey layers; the ground follows the 2023 USGS lidar survey, with roads and walks evened out along the measured slope.
 - 211 classrooms in 20 teaching buildings carry their published room number, seat count and type of seating. Where each one lies on its floor, and all other rooms and corridors, are laid out automatically. They are not the real floor plans.
 - Fifteen interiors are modelled by hand from public sources.
 - Windows and the design of the entrances follow the age and style of each building. They are not surveyed one by one.
@@ -93,4 +93,4 @@ See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 操作：`WASD` 走动，鼠标转视角，`Shift` 跑，`空格` 跳，`E` 进出楼、坐电梯、坐下、说话，`B` 骑车，`F` 飞盘，`G` 飞行，`M` 地图，`L` 地点列表，`P` 拍照，`Q` 动作，`K` 切换语言。
 
-楼的轮廓、门的位置、花坛和 4,600 多棵树来自公开测绘数据，地面起伏来自 USGS 2023 年激光测高。20 栋教学楼里 211 间教室的房号、座位数和座椅类型是真实的，但教室在楼层里的位置和其余房间由程序排布，不是真实平面图。窗户和入口造型按每栋楼的年代和风格生成，不是逐个测绘。
+楼的轮廓、门的位置、花坛和 4,600 多棵树来自公开测绘数据，地面起伏来自 USGS 2023 年激光测高，道路和步道按测得的坡度找平。20 栋教学楼里 211 间教室的房号、座位数和座椅类型是真实的，但教室在楼层里的位置和其余房间由程序排布，不是真实平面图。窗户和入口造型按每栋楼的年代和风格生成，不是逐个测绘。

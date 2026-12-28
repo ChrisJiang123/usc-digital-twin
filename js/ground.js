@@ -1,6 +1,6 @@
 // The ground: one mesh cut from the real map (roads, walks, lawns, planting beds), coloured by a procedural shader.
 import { THREE, U, patch, triangulate, toGrid, rng, inPoly, clamp, GRID, area2 } from './util.js';
-import { drape, lift, toX, toZ } from './terrain.js';
+import { drape, lift, seated, toX, toZ } from './terrain.js';
 
 export const KIND = ['water', 'asphalt', 'sand', 'court', 'artturf', 'flower', 'shrub', 'cover', 'dirt', 'plaza', 'turf', 'path', 'turf2', 'pave', 'parkpave', 'city', 'white', 'yellow', 'track', 'field', 'crosswalk', 'far', 'curb', 'croad', 'brick'];
 export const DROP = .12; // roads lie this much below the kerb
@@ -59,7 +59,7 @@ function fill(c, P, I, F0) {
   const E = new Map(), M = 67108864; let A0 = 0; for (const q of c.f) for (let j = 0, n = q.length; j < n; j++) { const a = q[j], b = q[(j + 1) % n], r = b * M + a; if (E.has(r)) E.delete(r); else E.set(a * M + b, 1); A0 += P[a * 3] * P[b * 3 + 2] - P[b * 3] * P[a * 3 + 2]; }
   const plain = () => { for (const q of c.f) for (let j = 2; j < q.length; j++) I.push(q[0], q[j - 1], q[j]); }, out = new Map(); for (const e of E.keys()) { const a = Math.floor(e / M), b = e - a * M; if (out.has(a)) return plain(); out.set(a, b); }
   const loops = []; while (out.size) { const s = out.keys().next().value, L = [s]; let v = out.get(s); out.delete(s); while (v !== s) { L.push(v); const w = out.get(v); if (w === undefined) return plain(); out.delete(v); v = w; } if (L.length < 3) continue;
-    const K = []; for (let j = 0, n = L.length; j < n; j++) { const a = L[(j + n - 1) % n] * 3, b = L[j] * 3, d = L[(j + 1) % n] * 3, ux = P[b] - P[a], uz = P[b + 2] - P[a + 2], vx = P[d] - P[b], vz = P[d + 2] - P[b + 2], cr = ux * vz - uz * vx; if (F0[L[j]] || Math.abs(cr) > .0006 * (Math.hypot(ux, uz) + Math.hypot(vx, vz)) || ux * vx + uz * vz < 0) K.push(L[j]); } if (K.length < 3) continue; let s2 = 0; for (let j = 0, n = K.length; j < n; j++) { const a = K[j] * 3, b = K[(j + 1) % n] * 3; s2 += P[a] * P[b + 2] - P[b] * P[a + 2]; } loops.push([K, s2]); }
+    const K = []; for (let j = 0, n = L.length; j < n; j++) { const a = L[(j + n - 1) % n] * 3, b = L[j] * 3, d = L[(j + 1) % n] * 3, ux = P[b] - P[a], uz = P[b + 2] - P[a + 2], vx = P[d] - P[b], vz = P[d + 2] - P[b + 2], cr = ux * vz - uz * vx; if (F0[L[j]] || Math.abs(cr) > .00003 * (Math.hypot(ux, uz) + Math.hypot(vx, vz)) || ux * vx + uz * vz < 0) K.push(L[j]); } if (K.length < 3) continue; let s2 = 0; for (let j = 0, n = K.length; j < n; j++) { const a = K[j] * 3, b = K[(j + 1) % n] * 3; s2 += P[a] * P[b + 2] - P[b] * P[a + 2]; } loops.push([K, s2]); }
   const sg = Math.sign(A0) || 1, outer = loops.filter(l => l[1] * sg > 0), holes = loops.filter(l => l[1] * sg <= 0); if (!outer.length || holes.length && outer.length > 1) return plain();
   const add = []; let A1 = 0; for (const [K] of outer) { const all = [K, ...holes.map(h => h[0])], V = all.flat(), pt = K => K.map(v => new THREE.Vector2(P[v * 3], P[v * 3 + 2])), T = THREE.ShapeUtils.triangulateShape(pt(K), holes.map(h => pt(h[0]))); for (const t of T) { let [a, b, d] = t.map(v => V[v]); const s2 = (P[b * 3] - P[a * 3]) * (P[d * 3 + 2] - P[a * 3 + 2]) - (P[b * 3 + 2] - P[a * 3 + 2]) * (P[d * 3] - P[a * 3]); A1 += Math.abs(s2); if (s2 * sg < 0) [b, d] = [d, b]; add.push(a, b, d); } }
   if (Math.abs(A1 - Math.abs(A0)) > Math.abs(A0) * .004 + .004) return plain(); for (const v of add) I.push(v);
@@ -72,14 +72,14 @@ export class GMesh {
   // the same triangles, cut along the terrain network and laid on it: heights are absolute from here on
   // Within one network triangle all pieces of one area lie in one plane, so their inner edges are dropped and the outline is filled afresh: far fewer triangles.
   drape() {
-    const P = [], Kd = [], F0 = [], I = [], { p, k, i } = this, own0 = new Set(), ky = (x, z) => Math.round(x * 400) * 1048576 + Math.round(z * 400); for (let q = 0; q < p.length; q += 3) own0.add(ky(p[q], p[q + 2])); // corner points of the plan itself stay, or neighbours would show hairline gaps
+    const P = [], Kd = [], F0 = [], I = [], { p, k, i } = this, own0 = new Set(), ky = (x, z) => Math.round(x * 20000) * 33554432 + Math.round(z * 20000); for (let q = 0; q < p.length; q += 3) own0.add(ky(p[q], p[q + 2])); // corner points of the plan itself stay, or neighbours would show hairline gaps
     const own = this.s.length ? this.s : [0]; let m = new Map(), lk = -1, cells = new Map(), next = 0, area = 0;
     const flush = () => { for (const c of cells.values()) if (c.f.length < 5) for (const q of c.f) for (let j = 2; j < q.length; j++) I.push(q[0], q[j - 1], q[j]); else fill(c, P, I, F0); cells = new Map(); };
     for (let t = 0; t < i.length; t += 3) {
       if (t >= next) { flush(); let j = own.findIndex(v => v > t); next = j < 0 ? 1e12 : own[j]; if (own.length > 64) { own.splice(0, Math.max(0, j - 1)); } }
       const a = i[t] * 3, b = i[t + 1] * 3, c = i[t + 2] * 3, y0 = p[a + 1], kd = k[i[t]]; if (kd !== lk || m.size > 6000) { flush(); m = new Map(); lk = kd; }
       drape([p[a], p[a + 2], p[b], p[b + 2], p[c], p[c + 2]], (Q, hf, id) => {
-        const F = []; for (let q = 0; q < Q.length; q += 2) { const key = Math.round(Q[q] * 400) * 1048576 + Math.round(Q[q + 1] * 400) + y0; let v = m.get(key); if (v === undefined) { v = P.length / 3; m.set(key, v); P.push(toX(Q[q]), hf(Q[q], Q[q + 1]) + y0, toZ(Q[q + 1])); Kd.push(kd); F0.push(own0.has(ky(toX(Q[q]), toZ(Q[q + 1]))) ? 1 : 0); } if (F[F.length - 1] !== v && !(q === Q.length - 2 && F[0] === v)) F.push(v); }
+        const F = []; for (let q = 0; q < Q.length; q += 2) { const key = ky(Q[q], Q[q + 1]); let v = m.get(key); if (v === undefined) { v = P.length / 3; m.set(key, v); const x = toX(Q[q]), z = toZ(Q[q + 1]), sd = seated(x, z); P.push(x, (sd ? lift(x, z) : hf(Q[q], Q[q + 1])) + y0, z); Kd.push(kd); F0.push(sd || own0.has(ky(x, z)) ? 1 : 0); } if (F[F.length - 1] !== v && !(q === Q.length - 2 && F[0] === v)) F.push(v); }
         if (F.length < 3) return; let c2 = cells.get(id); if (!c2) cells.set(id, c2 = { f: [] }); c2.f.push(F);
       });
     }
@@ -114,7 +114,7 @@ export function buildGround(polys, graphs, props, blds, lamps) {
     const at = (s, o) => [x0 + dx * s - dz * o, z0 + dz * s + dx * o];
     for (let l = 1; l < lanes; l++) { const o = (l - lanes / 2) * 3.25, mid = !one && l === Math.round(lanes / 2); if (mid) { for (const q of [-.14, .14]) { const p = at(s0, o + q), r = at(s1, o + q); P2.strip(...p, ...r, .11, .012 - DROP, K.yellow); } } else for (let s = s0 + 1; s < s1; s += 9) { const p = at(s, o), r = at(Math.min(s + 3, s1), o); P2.strip(...p, ...r, .12, .012 - DROP, K.white); } }
   }
-  for (const [x0, z0, x1, z1] of props.crosswalks.map(c => c.map(v => v / 10))) { const L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L; for (let s = .5; s < L - .3; s += 1.05) P2.strip(x0 + dx * s - dz * 1.4, z0 + dz * s + dx * 1.4, x0 + dx * s + dz * 1.4, z0 + dz * s - dx * 1.4, .5, .014 - DROP, K.white); }
+  for (const b of props.stripes) P2.strip(b[0] / 50, b[1] / 50, b[2] / 50, b[3] / 50, .5, .014 - DROP, K.white); // crossings
   for (const b of props.bands || []) P2.strip(b[0] / 50, b[1] / 50, b[2] / 50, b[3] / 50, .44, .004, K.brick); // brick bands across the walks
   G.drape(); // kerb faces along every road edge
   const nFlat = G.i.length; for (const r of recs) if (isRoad(r.k)) r.p.forEach((q, ri) => { const inward = area2(q) * (ri ? -1 : 1) > 0; for (let i = 0, n = q.length; i < n; i += 2) { const j = (i + 2) % n, x0 = q[i], z0 = q[i + 1], x1 = q[j], z1 = q[j + 1], L = Math.hypot(x1 - x0, z1 - z0); if (L < .02) continue; const c = Math.ceil(L / 4); for (let t = 0; t < c; t++) { const ax = x0 + (x1 - x0) * t / c, az = z0 + (z1 - z0) * t / c, bx = x0 + (x1 - x0) * (t + 1) / c, bz = z0 + (z1 - z0) * (t + 1) / c, ya = lift(ax, az), yb = lift(bx, bz), o = G.p.length / 3; G.p.push(ax, ya - DROP - .01, az, bx, yb - DROP - .01, bz, bx, yb + .004, bz, ax, ya + .004, az); G.k.push(K.curb, K.curb, K.curb, K.curb); inward ? G.i.push(o, o + 1, o + 2, o, o + 2, o + 3) : G.i.push(o, o + 2, o + 1, o, o + 3, o + 2); } } });

@@ -73,14 +73,14 @@ vec3 inE(vec3 p,vec3 n){vec3 l=(uLo*vec4(p+n*.38,1.)).xyz,m=mat3(uLo)*n,q=(l-uV0
  return uDay*max(d.a*.18,d.a+dot(d.rgb,m))+uLit*max(a.a*.18,a.a+dot(a.rgb,m))+uSunC*max(0.,dot(n,uSunD))*sunVis(p,n);}
 vec3 inA(vec3 p){vec3 q=((uLo*vec4(p,1.)).xyz-uV0)*uVs;return uDay*texture(uVd,q).a+uLit*texture(uVl,q).a;}
 `;
-// Shadow edges without stair steps: nine blended look-ups in a diamond, stretched along the pixel's own footprint on the shadow map, so far-off shadows on the ground are averaged instead of picked at random.
-export function softShadows() {
+// Shadow edges without stair steps: blended look-ups one step apart, so no pattern can form, stretched along the pixel's own footprint on the shadow map, so far-off shadows on the ground are averaged instead of picked at random.
+export function softShadows(fine) {
   const C = THREE.ShaderChunk, t = C.shadowmap_pars_fragment, a = t.indexOf('float getShadow('), b = t.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', a), e = t.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', b); if (a < 0 || b < 0 || e < 0) return;
   const d = 'bool inFrustum =', head = t.slice(a, b).replace(d, 'vec2 pT=shadowCoord.xy*shadowMapSize,jx=dFdx(pT),jy=dFdy(pT);float zx=dFdx(shadowCoord.z),zy=dFdy(shadowCoord.z);' + d);
   C.shadowmap_pars_fragment = t.slice(0, a) + `float cmp4(sampler2D s,vec2 p,vec2 n,float z){p-=.5;vec2 i=floor(p),f=p-i,u=(i+.5)*n;return mix(mix(texture2DCompare(s,u,z),texture2DCompare(s,u+vec2(n.x,0.),z),f.x),mix(texture2DCompare(s,u+vec2(0.,n.y),z),texture2DCompare(s,u+n,z),f.x),f.y);}
 ` + head + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
- {float lx=length(jx),ly=length(jy),l=max(max(lx,ly),1e-4);vec2 m=(lx>ly?jx:jy)/l,c=vec2(-m.y,m.x);float st=clamp(l*.3,1.2,9.),dz=l>1.?clamp((lx>ly?zx:zy)*st/l,-.004,.004):0.;vec2 n=1./shadowMapSize,q=pT;float z=shadowCoord.z;m*=st;
- shadow=4.*cmp4(shadowMap,q,n,z)+3.*(cmp4(shadowMap,q+c*2.1,n,z)+cmp4(shadowMap,q-c*2.1,n,z)+cmp4(shadowMap,q+m+c*1.1,n,z+dz)+cmp4(shadowMap,q+m-c*1.1,n,z+dz)+cmp4(shadowMap,q-m+c*1.1,n,z-dz)+cmp4(shadowMap,q-m-c*1.1,n,z-dz))+2.*(cmp4(shadowMap,q+m*2.,n,z+dz*2.)+cmp4(shadowMap,q-m*2.,n,z-dz*2.));shadow/=26.;}
+ {float lx=length(jx),ly=length(jy),l=max(max(lx,ly),1e-4);vec2 m=(lx>ly?jx:jy)/l,c=vec2(-m.y,m.x);float st=clamp(l*.3,1.,9.),dz=l>1.?clamp((lx>ly?zx:zy)*st/l,-.004,.004):0.,tw=0.;vec2 n=1./shadowMapSize;shadow=0.;
+ for(int i=-2;i<3;i++)for(int j=-${fine ? 2 : 1};j<${fine ? 3 : 2};j++){float a=float(i),b=float(j),w=(3.-abs(a))*(${fine ? '3.' : '2.'}-abs(b));tw+=w;shadow+=w*cmp4(shadowMap,pT+m*st*a+c*b,n,shadowCoord.z+dz*a);}shadow/=tw;}
 ` + t.slice(e);
 }
 export function patch(mat, o = {}) {
