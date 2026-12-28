@@ -1,0 +1,14 @@
+{
+  "name": "usc-digital-win",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A walkable 3D model of USC's University Park campus for the browser. Unofficial fan project.",
+  "scripts": {
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "build": "node tools/build-single.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
