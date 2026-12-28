@@ -95,7 +95,7 @@ const EN = {
   '立面门窗和入口造型按每栋楼的年代和风格生成，不是逐个测绘；门的位置来自测绘。路灯沿真实步道等距布置。校园普查范围以外的树、外围街区、市中心天际线和远山是示意。雕像为自制的通用造型。路上的人是通用角色，对话是写好的台词，不是真人。校车线路和班次是虚构的，跑在真实街道上。': 'Windows and entrances follow the age and style of each building, not a survey of every one; the doors stand where they were surveyed. Lamps are spaced evenly along the real paths. Trees outside the campus survey, the outer blocks, the downtown skyline and the far hills are suggestions. Statues are generic shapes of our own. The people are generic characters with written lines, not real persons. The shuttle routes and times are invented and run on real streets.',
   '数据来源': 'Sources',
   '地图数据 ©': 'Map data ©',
-  '（ODbL）。南加大设施规划与管理部公开 GIS，教室资料来自南加大教室查询网站，地形来自 USGS 3DEP。地图数据整理参考': '(ODbL). Public GIS of USC Facilities Planning and Management, classroom data from the USC Room Finder, terrain from USGS 3DEP. Map data work checked against',
+  '（ODbL）。南加大设施规划与管理部公开 GIS，教室资料来自南加大教室查询网站，地形来自 USGS 3DEP。以上地图图层取自这个项目的整理结果：': '(ODbL). Public GIS of USC Facilities Planning and Management, classroom data from the USC Room Finder, terrain from USGS 3DEP. These map layers were taken as compiled by',
   '。人物模型与动作来自': '. Character models and motion from',
   '（MIT）。脚步与界面音效来自': '(MIT). Footsteps and interface sounds from',
   '（CC0），鸟鸣、风雨、车流、钟声和音乐由程序实时合成。渲染使用 three.js（MIT）。爱好者作品，未获南加州大学授权或认可。': '(CC0). Birds, wind, rain, traffic, bells and music are synthesised live. Rendering uses three.js (MIT). A fan project, not authorised or endorsed by the University of Southern California.',

@@ -13,6 +13,6 @@
 
 Map files in `data/` that derive from OpenStreetMap (`buildings.json`, `ground.json`, `graphs.json`, `props.json`) are made available under the ODbL as well.
 
-Map work was checked against [USCSimulator](https://github.com/brabrak1/USCSimulator); no code or model of that project is included.
+The OpenStreetMap extracts, the campus survey layers and most roof heights were taken as compiled by [USCSimulator](https://github.com/brabrak1/USCSimulator), a project that states no licence. Only map data and heights come from there, re-processed here; none of its code, models or artwork is included. Anyone who wants a clean chain can download the campus layers again from the university's public map service (fpmgis.usc.edu).
 
 Building names appear as plain text. No logos, seals, wordmarks or mascots of the university are used.
