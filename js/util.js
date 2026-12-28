@@ -20,7 +20,7 @@ export const U = {
   uTime: { value: 0 }, uNight: { value: 0 }, uHour: { value: 12 }, uWet: { value: 0 }, uWind: { value: .3 },
   uSun: { value: new V3(0, 1, 0) }, uSunCol: { value: new C3(1, 1, 1) }, uFog: { value: .00012 }, uFogTint: { value: new C3(1, 1, 1) },
   uSky: { value: null }, uLM: { value: null }, uLMi: { value: new THREE.Vector4(-720, -1000, 1 / 1520, 1 / 2100) }, uLamp: { value: 0 },
-  uFlash: { value: 0 }, uCloud: { value: .2 }, uSkyGain: { value: 1 }, uPlayer: { value: new V3() }, uEye: { value: new V3() }, uFogLift: { value: 0 },
+  uPost: { value: 0 }, uFlash: { value: 0 }, uCloud: { value: .2 }, uSkyGain: { value: 1 }, uPlayer: { value: new V3() }, uEye: { value: new V3() }, uFogLift: { value: 0 },
   uLift: { value: null }, uLi: { value: new THREE.Vector4(-720, -1000, 1 / 1520, 1 / 2100) }, // ground level under every point: r = land, g = level around buildings
 };
 // The world is laid out as if it were flat; the vertex stage then sets everything on the real ground.
@@ -64,7 +64,9 @@ vec3 atmos(vec3 c){vec3 v=vWPos-cameraPosition;float d=length(v);vec3 dir=v/max(
  fc+=uNight*vec3(.030,.026,.030)*uFogTint;return mix(c,fc,clamp(f,0.,1.));}
 `;
 // Light inside buildings: two baked 3-D textures (daylight, lamps) plus real sun through the windows.
-export const IU = { uVd: { value: null }, uVl: { value: null }, uV0: { value: new V3() }, uVs: { value: new V3(1, 1, 1) }, uLo: { value: new THREE.Matrix4() }, uDay: { value: new C3(1, 1, 1) }, uLit: { value: new C3(1, 1, 1) }, uSunC: { value: new C3(0, 0, 0) }, uSunD: { value: new V3(0, 1, 0) }, uShM: { value: new THREE.Matrix4() }, uSh: { value: null }, uGain: { value: 1 }, uRef: { value: null }, uRefM: { value: new THREE.Matrix4() }, uRefY: { value: new THREE.Vector2(-99, 0) }, uAo: { value: null }, uAo0: { value: new THREE.Vector4(0, 0, 1, 1) }, uClip: { value: -1e4 }, uSunB: { value: .0004 }, uTime: U.uTime, uOut: { value: new C3() }, uTxt: { value: null } };
+// Where the picture is finished in a separate pass, see-through things are mixed in linear light: this keeps them looking as they do when mixed on the screen.
+export const VEIL = 'if(uPost>.5){float A_=gl_FragColor.a,B_=1.-pow(1.-A_,2.2);gl_FragColor=vec4(gl_FragColor.rgb*pow(A_,2.2)/max(B_,1e-3),B_);}';
+export const IU = { uPost: U.uPost, uVd: { value: null }, uVl: { value: null }, uV0: { value: new V3() }, uVs: { value: new V3(1, 1, 1) }, uLo: { value: new THREE.Matrix4() }, uDay: { value: new C3(1, 1, 1) }, uLit: { value: new C3(1, 1, 1) }, uSunC: { value: new C3(0, 0, 0) }, uSunD: { value: new V3(0, 1, 0) }, uShM: { value: new THREE.Matrix4() }, uSh: { value: null }, uGain: { value: 1 }, uRef: { value: null }, uRefM: { value: new THREE.Matrix4() }, uRefY: { value: new THREE.Vector2(-99, 0) }, uAo: { value: null }, uAo0: { value: new THREE.Vector4(0, 0, 1, 1) }, uClip: { value: -1e4 }, uSunB: { value: .0004 }, uTime: U.uTime, uOut: { value: new C3() }, uTxt: { value: null } };
 export const INLIGHT = /* glsl */`
 uniform sampler3D uVd,uVl;uniform vec3 uV0,uVs,uDay,uLit,uSunC,uSunD;uniform mat4 uLo,uShM;uniform sampler2D uSh;uniform float uGain,uClip,uSunB;
 float sunVis(vec3 p,vec3 n){if(uSunC.r+uSunC.g<.002||dot(n,uSunD)<=.02)return 0.;vec3 q=(uShM*vec4(p+n*.07,1.)).xyz;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.)return 0.;float s=0.;
@@ -98,14 +100,14 @@ export function patch(mat, o = {}) {
 w_=instanceMatrix*w_;
 #endif
 vWPos=(modelMatrix*w_).xyz;}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${o.inside ? 'varying vec3 vWPos;uniform float uNight,uTime;' + INLIGHT : FRAGH}\n${o.fh || ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${o.inside ? 'varying vec3 vWPos;uniform float uNight,uTime;' + INLIGHT : FRAGH}\n${mat.transparent ? 'uniform float uPost;' : ''}${o.fh || ''}`);
     if (o.frag) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${o.frag}`);
     if (o.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough}`);
     if (o.metal) s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${o.metal}`);
     if (o.normal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`);
     const wn = 'inverseTransformDirection(normal,viewMatrix)';
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.emis || ''}\n${o.inside ? `if(vWPos.y<uClip)discard;totalEmissiveRadiance+=diffuseColor.rgb*inE(vWPos,${wn});` : o.nolamp ? '' : `totalEmissiveRadiance+=diffuseColor.rgb*lampLight(vWPos,${wn});`}${o.inside ? '' : 'totalEmissiveRadiance+=diffuseColor.rgb*uFlash*.7;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${o.inside ? '' : o.out || ''}\noutgoingLight=${o.inside ? 'outgoingLight*uGain' : 'atmos(outgoingLight)'};\n#include <opaque_fragment>`);
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${o.inside ? '' : o.out || ''}\noutgoingLight=${o.inside ? 'outgoingLight*uGain' : 'atmos(outgoingLight)'};\n#include <opaque_fragment>\ngl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(250.));${mat.transparent ? `\n${VEIL}` : ''}`);
     mat.userData.shader = s;
   };
   mat.userData.lift = o.lift === undefined ? 'r' : o.lift; mat.customProgramCacheKey = () => (o.key || mat.uuid) + (o.inside ? 'in' : o.lift === undefined ? '' : 'L' + o.lift);
@@ -136,7 +138,7 @@ export class Geo {
   // planar quad a-b-c-d (counter-clockwise seen from the front), uv in metres along a-b and a-d
   quad(a, b, c, d, f, g) {
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
-    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...n) || 1; n = n.map(q => q / l);
+    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; if (Math.hypot(...n) < 1e-9) { const p = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], q = [d[0] - b[0], d[1] - b[1], d[2] - b[2]]; n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; } const l = Math.hypot(...n) || 1; n = n.map(q => q / l); // two corners in one place: the diagonals still tell which way it faces
     const w = Math.hypot(...e1), h = Math.hypot(...e2), w2 = Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2]), o = ((d[0] - a[0]) * e1[0] + (d[1] - a[1]) * e1[1] + (d[2] - a[2]) * e1[2]) / (w || 1);
     const A = this.v(...a, ...n, 0, 0, f, g), B = this.v(...b, ...n, w, 0, f, g), C = this.v(...c, ...n, o + w2, h, f, g), D = this.v(...d, ...n, o, h, f, g);
     this.i.push(A, B, C, A, C, D); return this;

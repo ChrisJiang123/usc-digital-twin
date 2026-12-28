@@ -90,12 +90,12 @@ export class Env {
       a.set([lerp(.66, 1, Math.min(1, t * 1.8)), lerp(.78, .74, t) + (t < .4 ? .12 : 0), lerp(1.12, .45, t), Math.pow(10, -.4 * (m - 1.2))], i * 4);
     });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(a, 4));
-    this.starU = { uM: this.domeU.uStarM, uK: { value: 1 }, uTime: U.uTime, uPx: { value: this.r.getPixelRatio() } };
+    this.starU = { uPost: U.uPost, uM: this.domeU.uStarM, uK: { value: 1 }, uTime: U.uTime, uPx: { value: this.r.getPixelRatio() } };
     this.stars = new THREE.Points(g, new THREE.ShaderMaterial({
       uniforms: this.starU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec4 aS;uniform mat3 uM;uniform float uK,uTime,uPx;varying vec3 vC;void main(){vec3 d=uM*position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(d*10.,1.);gl_Position=p.xyww;gl_Position.z=p.w*.99999;float b=pow(aS.a,.55);
        float tw=1.+.22*sin(uTime*(3.+fract(aS.a*91.)*5.)+aS.a*700.)*(1.-smoothstep(.2,.9,d.y));float ex=smoothstep(-.01,.22,d.y);vC=aS.rgb*(.10+b)*tw*ex*uK*3.6;gl_PointSize=uPx*clamp(1.9+b*2.6,1.8,6.5);if(d.y<-.01)gl_Position=vec4(2.);}`,
-      fragmentShader: 'varying vec3 vC;void main(){vec2 q=gl_PointCoord-.5;float a=exp(-dot(q,q)*18.);gl_FragColor=vec4(vC*a,1.);}',
+      fragmentShader: 'varying vec3 vC;uniform float uPost;void main(){vec2 q=gl_PointCoord-.5;float a=exp(-dot(q,q)*18.);vec3 c=vC*a;gl_FragColor=vec4(uPost>.5?pow(min(c,vec3(1.6)),vec3(2.2))*.8:c,1.);}',
     })); this.stars.frustumCulled = false; this.stars.renderOrder = 901; this.scene.add(this.stars); this.nStars = n;
   }
   setWeather(i, now) { this.target = WEATHERS[i]; this.wi = i; if (now) { Object.assign(this.w, WEATHERS[i], { tint: [...WEATHERS[i].tint] }); } this.dirty = true; }
