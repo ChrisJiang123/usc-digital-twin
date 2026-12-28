@@ -51,6 +51,7 @@ Touch screens get a stick and buttons.
 
 - Building outlines, doors, planting beds and more than 4,600 trees with their species come from public survey layers; the ground follows the 2023 USGS lidar survey, with roads and walks evened out along the measured slope.
 - 211 classrooms in 20 teaching buildings carry their published room number, seat count and type of seating. Where each one lies on its floor, and all other rooms and corridors, are laid out automatically. They are not the real floor plans.
+- Street names and the crossings with traffic signals come from OpenStreetMap. Cars, shuttles and people on foot keep to the lights; how long each one stays green is a guess, and the poles stand where there is room by the kerb.
 - Fifteen interiors are modelled by hand from public sources.
 - Windows and the design of the entrances follow the age and style of each building. They are not surveyed one by one.
 - People, their lines and the shuttle timetable are invented. Statues are generic shapes.
@@ -62,6 +63,8 @@ Touch screens get a stick and buttons.
 | `index.html` | Page, menus and styles |
 | `js/main.js` | Start-up, game loop, input |
 | `js/ground.js`, `terrain.js`, `steps.js` | Paving, lawns, roads, slopes and stairs |
+| `js/plants.js`, `street.js` | Trees, shrubs and flower beds; traffic signals and street signs |
+| `js/post.js` | The finished picture: shading in corners, glow, colour |
 | `js/buildings.js`, `portals.js`, `signs.js`, `detail.js`, `landmarks.js` | Facades, entrances, names, relief, landmark buildings |
 | `js/plan.js`, `rooms.js`, `rooms2.js`, `campus.js`, `furn.js`, `inside.js`, `visit.js` | Interiors |
 | `js/people.js`, `social.js`, `player.js`, `travel.js`, `life.js`, `wild.js` | People, movement, routes, shuttle, everyday things |
@@ -69,7 +72,7 @@ Touch screens get a stick and buttons.
 | `data/` | Prepared map data, terrain, characters, sounds |
 | `tools/build-single.mjs` | Builds the single file |
 
-Add `?q=0`, `?q=1` or `?q=2` to the address for the smooth, standard or fine setting, and `?lang=zh` to open in Chinese.
+Add `?q=0`, `?q=1` or `?q=2` to the address for the smooth, standard or fine setting, `?fx=1` or `?fx=0` to switch the cinematic light on or off (it is on by default with a strong graphics card, and there is a switch in the menu), and `?lang=zh` to open in Chinese.
 
 ## Sources and licences
 
@@ -93,4 +96,6 @@ See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 操作：`WASD` 走动，鼠标转视角，`Shift` 跑，`空格` 跳，`E` 进出楼、坐电梯、坐下、说话，`B` 骑车，`F` 飞盘，`G` 飞行，`M` 地图，`L` 地点列表，`P` 拍照，`Q` 动作，`K` 切换语言。
 
-楼的轮廓、门的位置、花坛和 4,600 多棵树来自公开测绘数据，地面起伏来自 USGS 2023 年激光测高，道路和步道按测得的坡度找平。20 栋教学楼里 211 间教室的房号、座位数和座椅类型是真实的，但教室在楼层里的位置和其余房间由程序排布，不是真实平面图。窗户和入口造型按每栋楼的年代和风格生成，不是逐个测绘。
+楼的轮廓、门的位置、花坛和 4,600 多棵树来自公开测绘数据，地面起伏来自 USGS 2023 年激光测高，道路和步道按测得的坡度找平。20 栋教学楼里 211 间教室的房号、座位数和座椅类型是真实的，但教室在楼层里的位置和其余房间由程序排布，不是真实平面图。窗户和入口造型按每栋楼的年代和风格生成，不是逐个测绘。街名和有红绿灯的路口来自 OpenStreetMap，车、校车和行人都会看灯，灯的时长是估的。
+
+菜单里有「电影感光影」开关，显卡够强时默认打开；也可以在地址后面加 `?fx=1` 或 `?fx=0`。

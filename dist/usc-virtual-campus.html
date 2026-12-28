@@ -16930,11 +16930,18 @@ vec3 nn=normalize(vec3((a-b)*(vK<.5?.55:.05*uWet),1.,(a-c2)*(vK<.5?.55:.05*uWet)
           d2 = Math.max(d2, p2[i2 + 1]);
         }
         return [a2, b2, c2, d2];
+      }, shape = this.shape = (p2) => {
+        const s2 = new Path2D();
+        for (const q3 of p2) {
+          for (let i2 = 0; i2 < q3.length; i2 += 2) i2 ? s2.lineTo(q3[i2], q3[i2 + 1]) : s2.moveTo(q3[i2], q3[i2 + 1]);
+          s2.closePath();
+        }
+        return s2;
       };
-      this.L = recs.map((r2) => [box(r2.p[0]), col(r2.k), r2.p]);
+      this.L = recs.filter((r2) => col(r2.k) !== "#000").map((r2) => [box(r2.p[0]), col(r2.k), shape(r2.p)]);
       for (const b2 of blds) if (b2.q !== "up" && b2.s !== "canopy") {
         const p2 = b2.p.map((r2) => r2.map((v2) => v2 / 10));
-        this.L.push([box(p2[0]), "#000", p2]);
+        this.L.push([box(p2[0]), "#000", shape(p2)]);
       }
       const uni = { uG: { value: this.t }, uGo: this.o }, R2 = rng(7), rings = (n2, S4) => {
         const o2 = new Float32Array(n2.reduce((a2, b2) => a2 + b2) * 4), I3 = [];
@@ -17021,7 +17028,7 @@ vec3 nn=normalize(vec3((a-b)*(vK<.5?.55:.05*uWet),1.,(a-c2)*(vK<.5?.55:.05*uWet)
         b2 = Math.min(b2, p2[i2 + 1]);
         d2 = Math.max(d2, p2[i2 + 1]);
       }
-      this.L.push([[a2, b2, c2, d2], "#000", [p2]]);
+      this.L.push([[a2, b2, c2, d2], "#000", this.shape([p2])]);
     }
     // an outline where nothing grows, such as the running track
     thin(on2) {
@@ -17032,17 +17039,14 @@ vec3 nn=normalize(vec3((a-b)*(vK<.5?.55:.05*uWet),1.,(a-c2)*(vK<.5?.55:.05*uWet)
       this.at = [x2, z2];
       const { W: W3, N: N4, x: c2 } = this, s2 = N4 / W3, x0 = x2 - W3 / 2, z0 = z2 - W3 / 2;
       this.o.value.set(x0, z0, 1 / W3);
+      c2.setTransform(1, 0, 0, 1, 0, 0);
       c2.fillStyle = "#000";
       c2.fillRect(0, 0, N4, N4);
+      c2.setTransform(s2, 0, 0, s2, -x0 * s2, -z0 * s2);
       for (const [b2, k2, p2] of this.L) {
         if (b2[0] > x0 + W3 || b2[2] < x0 || b2[1] > z0 + W3 || b2[3] < z0) continue;
         c2.fillStyle = k2;
-        c2.beginPath();
-        for (const q2 of p2) {
-          for (let i2 = 0; i2 < q2.length; i2 += 2) i2 ? c2.lineTo((q2[i2] - x0) * s2, (q2[i2 + 1] - z0) * s2) : c2.moveTo((q2[i2] - x0) * s2, (q2[i2 + 1] - z0) * s2);
-          c2.closePath();
-        }
-        c2.fill("evenodd");
+        c2.fill(p2, "evenodd");
       }
       this.t.needsUpdate = true;
     }
