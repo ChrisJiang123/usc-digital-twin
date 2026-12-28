@@ -141,6 +141,8 @@ export class Geo {
     const A = this.v(...a, ...n, 0, 0, f, g), B = this.v(...b, ...n, w, 0, f, g), C = this.v(...c, ...n, o + w2, h, f, g), D = this.v(...d, ...n, o, h, f, g);
     this.i.push(A, B, C, A, C, D); return this;
   }
+  // the same for a piece of a front in the local x-y plane: the pattern runs on from piece to piece
+  front(a, b, c, d) { const e1 = [b[0] - a[0], b[1] - a[1]], e2 = [d[0] - a[0], d[1] - a[1]], n = e1[0] * e2[1] - e1[1] * e2[0] < 0 ? -1 : 1, I = [a, b, c, d].map(q => this.v(...q, 0, 0, n, q[0], q[1])); this.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); return this; }
   // facade wall from (x0,z0) to (x1,z1): outside is on the right-hand side when walking from 0 to 1 with y up reversed; see order
   wall(x0, z0, x1, z1, y0, y1, style, bay, fh, seed = this.seed) {
     const L = Math.hypot(x1 - x0, z1 - z0);
