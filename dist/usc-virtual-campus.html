@@ -32045,8 +32045,8 @@ void main(){vec3 c=texture2D(tC,v).rgb;
             if (m3 > 1 && L2 > 6.4) at2.push(L2 - 3.6);
             for (const u2 of at2) head(-u2, ay(u2 / L2), 0.1, si2, g3);
             head(0, 3.35, 0.2, si2, g3);
-            const nm2 = s2.n[1 - g3], sx = Math.min(...at2) - 0.55;
-            if (nm2 && sx > 1.5) this.text.push([S4.m.clone(), -sx, ay(sx / L2) - 0.42, 0, nm2, Math.min(2.3, sx - 0.35), 0.46, 1]);
+            const nm2 = s2.n[1 - g3], sx = Math.min(...at2) - 0.4;
+            if (nm2 && sx > 1.6) this.text.push([S4.m.clone(), sx, ay((sx - 0.8) / L2) - 0.42, 0, nm2, Math.min(2.3, sx - 0.45), 0.46, 1]);
             S4.pop();
           }
           for (const [r2, g3] of heads) {
@@ -32085,6 +32085,7 @@ void main(){vec3 c=texture2D(tC,v).rgb;
         const b2 = c2.measureText(streetZh(q2[4])).width / 48;
         q2[5] = Math.min(q2[5], Math.max(a2 * q2[6] * 0.72, b2 * q2[6] * 0.72) + q2[6] * 0.55);
         if (q2[7] < 1 && q2[5] < 0.62) q2[5] = 0.62;
+        if (q2[7]) q2[1] = -(q2[1] - q2[5] / 2);
         S4.m.copy(q2[0]);
         S4.nm.getNormalMatrix(S4.m);
         S4.mat(M2.plain, BLUE).box(q2[1] - q2[5] / 2, q2[2] - q2[6] / 2, -0.022, q2[1] + q2[5] / 2, q2[2] + q2[6] / 2, 0.022, true);
