@@ -62,6 +62,7 @@ export function planPortals(blds, doors, bars = []) { // bars: outlines of stair
   for (const p of P) if (p.k === 'house' && !p.flat) for (const q of P) if (q !== p && q.b === p.b && q.k === 'house' && !q.flat && !q.bare && !p.main && Math.hypot(p.x - q.x, p.z - q.z) < 2.6) p.bare = 1; // two porch roofs would run into each other: one goes
   for (const p of can) for (const q of can) if (p !== q && p.b === q.b && p.ri === q.ri && p.i === q.i && p.ri !== undefined) { const g = Math.abs(p.u - q.u) - p.s.w - q.s.w; p.cw = Math.max(p.s.o + .05, Math.min(p.cw, p.s.w + g / 2 - .07)); } // canopies side by side stay a hand apart
   for (const p of can) if (p.s.name) p.s.name.w = 2 * p.cw - .14;
+  for (const p of P) if (p.s.name && p.k === 'modern' && p.v === 2) Object.assign(p.s.name, { z: .05, h: .36, y: p.b.s === 'shop' ? 3.95 - p.y : p.s.h + .46, w: Math.max(2 * p.s.w + 1, 3.2) }); // no canopy here: the name goes on the wall
   return P;
 }
 
