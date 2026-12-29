@@ -2,6 +2,7 @@
 import { THREE, Geo, M, GRID, V3, rng, outset, triangulate, toWorld, clamp, lerp, smooth, inPoly } from './util.js';
 import { rim } from './buildings.js';
 import { GMesh, K } from './ground.js';
+import { buildLeavey } from './leavey.js';
 
 const BRICK = 0x88523f, STONE = 0xc6b99e, TILE = 0xae6a50, DARK = 0x2a2623, BRONZE = 0x5b4630, WHITE = 0xd8d3c6, CREAM = 0xeadbb8;
 const PI = Math.PI, DIR = { E: PI / 2, W: -PI / 2, S: 0, N: PI };
@@ -12,7 +13,7 @@ const glassBehind = (G, x0, x1, y0, y1, z, col = 0x223038) => G.mat(M.glass, col
 // row of n arches between x0 and x1
 const row = (x0, x1, n, w, sill, spring, pt) => Array.from({ length: n }, (_, i) => [x0 + (i + .5) * (x1 - x0) / n, w, sill, spring, pt]);
 
-export function buildLandmarks(blds, mat) {
+export function buildLandmarks(blds, mat, matA) {
   const group = new THREE.Group(), solids = [], R = rng(77), info = {};
   const add = (G, cast = true) => { const m = new THREE.Mesh(G.build(), mat); m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.tag = tag; group.add(m); return m; };
   const campus = () => new Geo().frame(0, 0, 0, GRID), world = () => new Geo().frame(0, 0, 0, 0);
@@ -37,6 +38,10 @@ export function buildLandmarks(blds, mat) {
     });
     BW(160, -48, 178, -22, 20.6, 15); flatRoof(G, 160, -48, 178, -22, 20.6); G.mat(M.brick, BRICK).block(147, -46, 163, -24.5, 16, 23, M.rom2, 3.6, 3.4); flatRoof(G, 147, -46, 163, -24.5, 23); solidG(124, -61.6, 199, -51.3); solidG(124, -19, 199, -8.8); solidG(135, -51.3, 199, -19);
   } add(G);
+
+  // ---- Leavey Library (1994), in a file of its own; its terrace is drawn at absolute heights and takes no part in finding doors
+  tag = 'LVL';
+  { const V = buildLeavey(), b = blds.find(q => q.id === 'usc/LVL'); add(V.A); const m = new THREE.Mesh(V.B.build(), matA); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.raycast = () => {}; group.add(m); solids.push(...V.solids); if (b) b.sign = V.sign; }
 
   // ---- Bovard Administration Building (1921), front faces east to Trousdale Parkway
   tag = 'ADM';

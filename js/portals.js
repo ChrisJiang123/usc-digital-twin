@@ -26,7 +26,7 @@ export function planPortals(blds, doors, bars = []) { // bars: outlines of stair
   for (const b of blds) b.portals = [];
   for (const d of doors) {
     const b = d.b, main = d === (b.nameDoor || b.main), nm = main && nameOf(b), name = !!(nm && nm.sign && !(nm.kind === 'x' || nm.kind === 'gate'));
-    if (d.own || b.lm) { const f = d.f || 0, k = /conc/.test(b.s) ? 'modern' : 'classic', s = size(k, 1, false, false, 3.9); P.push(d.P = { b, x: d.x + Math.sin(d.r) * f, z: d.z + Math.cos(d.r) * f, r: d.r, y: d.y || 0, k, n: 1, side: false, flat: 1, s, nm: false, v: 1 }); continue; }
+    if (d.own || b.lm) { const f = d.f || 0, k = /conc/.test(b.s) || b.c === 'LVL' ? 'modern' : 'classic', s = size(k, 1, false, false, 3.9); P.push(d.P = { b, x: d.x + Math.sin(d.r) * f, z: d.z + Math.cos(d.r) * f, r: d.r, y: d.y || 0, k, n: 1, side: false, flat: 1, s, nm: false, v: 1 }); continue; }
     let E = null, bd = 3; b.p.forEach((ring, ri) => { const r = ring.map(v => v / 10), sg = Math.sign(area2(r)) * (ri ? -1 : 1); for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; let a = [r[i], r[i + 1]], c = [r[j], r[j + 1]]; if (sg > 0) [a, c] = [c, a]; const L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < .9) continue; const ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, rot = Math.atan2(-uz, ux); if (Math.cos(rot - d.r) < .7) continue; const u = clamp((d.x - a[0]) * ux + (d.z - a[1]) * uz, 0, L), D = Math.hypot(d.x - a[0] - ux * u, d.z - a[1] - uz * u) + (L < 2.6 ? .3 : 0); if (D < bd) { bd = D; E = { ri, i, a, L, ux, uz, rot, u }; } } });
     if (!E) continue; const key = b.id + '|' + E.ri + '|' + E.i; (by.get(key) || by.set(key, []).get(key)).push({ d, E, name, main });
   }

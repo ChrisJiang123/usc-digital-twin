@@ -1,6 +1,7 @@
 // The ground: one mesh cut from the real map (roads, walks, lawns, planting beds), coloured by a procedural shader.
+import { poolTop } from './leavey.js';
 import { THREE, U, patch, triangulate, toGrid, rng, inPoly, clamp, GRID, area2 } from './util.js';
-import { drape, lift, seated, toX, toZ } from './terrain.js';
+import { drape, lift, toX, toZ } from './terrain.js';
 
 export const KIND = ['water', 'asphalt', 'sand', 'court', 'artturf', 'flower', 'shrub', 'cover', 'dirt', 'plaza', 'turf', 'path', 'turf2', 'pave', 'parkpave', 'city', 'white', 'yellow', 'track', 'field', 'crosswalk', 'far', 'curb', 'croad', 'brick'];
 export const DROP = .12; // roads lie this much below the kerb
@@ -78,7 +79,7 @@ export class GMesh {
       if (t >= next) { flush(); let j = own.findIndex(v => v > t); next = j < 0 ? 1e12 : own[j]; if (own.length > 64) { own.splice(0, Math.max(0, j - 1)); } }
       const a = i[t] * 3, b = i[t + 1] * 3, c = i[t + 2] * 3, y0 = p[a + 1], kd = k[i[t]]; if (kd !== lk || m.size > 6000) { flush(); m = new Map(); lk = kd; }
       drape([p[a], p[a + 2], p[b], p[b + 2], p[c], p[c + 2]], (Q, hf, id) => {
-        const F = []; for (let q = 0; q < Q.length; q += 2) { const key = ky(Q[q], Q[q + 1]); let v = m.get(key); if (v === undefined) { v = P.length / 3; m.set(key, v); const x = toX(Q[q]), z = toZ(Q[q + 1]), sd = seated(x, z); P.push(x, (sd ? lift(x, z) : hf(Q[q], Q[q + 1])) + y0, z); Kd.push(kd); F0.push(sd || own0.has(ky(x, z)) ? 1 : 0); } if (F[F.length - 1] !== v && !(q === Q.length - 2 && F[0] === v)) F.push(v); }
+        const F = []; for (let q = 0; q < Q.length; q += 2) { const key = ky(Q[q], Q[q + 1]); let v = m.get(key); if (v === undefined) { v = P.length / 3; m.set(key, v); const x = toX(Q[q]), z = toZ(Q[q + 1]); P.push(x, hf(Q[q], Q[q + 1]) + y0, z); Kd.push(kd); F0.push(own0.has(ky(x, z)) ? 1 : 0); } if (F[F.length - 1] !== v && !(q === Q.length - 2 && F[0] === v)) F.push(v); }
         if (F.length < 3) return; let c2 = cells.get(id); if (!c2) cells.set(id, c2 = { f: [] }); c2.f.push(F);
       });
     }
@@ -105,7 +106,7 @@ export function buildGround(polys, graphs, props, blds, lamps) {
   // flatten to metres and keep for look-ups
   const flat = q => ({ k: K[q.k], p: q.p.map(r => { const o = new Array(r.length); let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; o[i] = x / 50; o[i + 1] = z / 50; } return o; }) }), recs = polys.map(flat);
   const isRoad = k => k === K.asphalt || k === K.croad;
-  for (const r of recs) if (r.k === K.water) { const c = r.p[0]; let s = 0; for (let i = 0; i < c.length; i += 2) s += lift(c[i], c[i + 1]); r.y = s / (c.length / 2); WG.poly(r.p, r.y + .1, r.k); } else G.poly(r.p, isRoad(r.k) ? -DROP : 0, r.k);
+  for (const r of recs) if (r.k === K.water) { const c = r.p[0]; let s = 0; for (let i = 0; i < c.length; i += 2) s += lift(c[i], c[i + 1]); r.y = s / (c.length / 2); if (Math.hypot(c[0] - 240, c[1] + 95) < 30) { r.own = 1; r.y = poolTop() - .19; } WG.poly(r.p, r.y + .1, r.k); } else G.poly(r.p, isRoad(r.k) ? -DROP : 0, r.k);
   // far ground plane with a hole left for the Coliseum bowl is made in main; road paint here
   const road = graphs.find(g => g.id === 'road'), deg = new Map(), N = road.n; for (const e of road.e) { deg.set(e[0], (deg.get(e[0]) || 0) + 1); deg.set(e[1], (deg.get(e[1]) || 0) + 1); }
   const CW = (props.crosswalks || []).map(c => { const [a, b, d, e] = c.map(v => v / 10), l = Math.hypot(d - a, e - b) || 1; return [a, b, (d - a) / l, (e - b) / l, l]; });
@@ -156,7 +157,7 @@ export class Lawn {
       const m = patch(new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), { key: 'grass', lift: 'r', uniforms: uni, vh: 'attribute vec4 aO;uniform sampler2D uG;uniform vec3 uGo;varying float vH;varying vec2 vR;',
         vbegin: AT + `float hh=(.030+.050*aO.z*aO.z)*smoothstep(.55,.78,mk.r)*(1.-smoothstep(S*.30,S*.5,d0))*(.72+.5*sin(w0.x*1.7+sin(w0.y*1.3)*2.)*.5+.25);
      vH=position.y;vR=vec2(aO.z,mk.b);float an=aO.z*40.;mat2 r2=mat2(cos(an),-sin(an),sin(an),cos(an));transformed.xz=r2*transformed.xz*(1.+min(d0,26.)*.075);transformed.y*=hh;transformed.x+=vH*vH*hh*.5*sin(uTime*2.2+w0.x*.6+w0.y*.4)*uWind;transformed.xz+=w0;if(hh<.012)transformed=vec3(0.,-50.,0.);`,
-        fh: 'varying float vH;varying vec2 vR;', frag: `{vec2 w=vWPos.xz;float m=smoothstep(.25,.8,vn(w*.09)*.55+fbm(w*.7)*.5);vec3 c=mix(mix(vec3(.084,.136,.038),vec3(.146,.204,.060),m),mix(vec3(.092,.124,.040),vec3(.180,.192,.078),m),vR.y);c=mix(c,vec3(.20,.18,.07),smoothstep(.62,.85,fbm(w*.31+20.))*.3);diffuseColor.rgb=c*mix(vec3(.46,.50,.44),mix(vec3(1.42,1.36,1.25),vec3(1.85,1.45,1.5),vR.x*vR.x*vR.x),vH);}`, normal: 'normal=normalize(vNormal);' });
+        fh: 'varying float vH;varying vec2 vR;', frag: `{vec2 w=vWPos.xz;float m=smoothstep(.25,.8,vn(w*.09)*.55+fbm(w*.7)*.5);vec3 c=mix(mix(vec3(.084,.136,.038),vec3(.146,.204,.060),m),mix(vec3(.092,.124,.040),vec3(.180,.192,.078),m),vR.y);c=mix(c,vec3(.20,.18,.07),smoothstep(.62,.85,fbm(w*.31+20.))*.3);float fa=smoothstep(2.5,9.,distance(vWPos,cameraPosition));diffuseColor.rgb=c*mix(mix(vec3(.46,.50,.44),vec3(.94,.96,.90),fa),mix(mix(vec3(1.42,1.36,1.25),vec3(1.85,1.45,1.5),vR.x*vR.x*vR.x),vec3(1.12,1.10,1.04),fa),vH);}`, normal: 'normal=normalize(vNormal);' });
       this.grass = new THREE.Mesh(g, m); }
     { const g = new THREE.InstancedBufferGeometry(), P = [], N = [], T = [], I = [], n = 11; for (let b = 0; b < n; b++) { const a = b * 2.39996, t = (b + .5) / n, el = 1.25 - t * 1.15, r0 = .012 + .085 * t, y0 = .55 + .45 * (1 - t) * (.8 + .2 * Math.sin(b * 5)), c = Math.cos(a), s = Math.sin(a), L = .062 + .018 * Math.sin(b * 7), w = L * .33, o = P.length / 3, ce = Math.cos(el), se = Math.sin(el); // each leaf folded along its middle
         for (const [u, v, d] of [[0, 0, 0], [-1, .45, .012], [1, .45, .012], [0, .5, 0], [0, 1, -.006]]) { const l = r0 + L * v * ce, y = L * v * se + d; P.push(c * l - s * w * u, y, s * l + c * w * u); T.push(y0, v); N.push(c * .35 - s * u * .45, 1, s * .35 + c * u * .45); } I.push(o, o + 1, o + 3, o + 1, o + 4, o + 3, o, o + 3, o + 2, o + 3, o + 4, o + 2); }
