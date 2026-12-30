@@ -30,7 +30,7 @@ npm start            # http://localhost:8080
 
 Any other static server works too, for example `python3 -m http.server 8080`.
 
-**On Vercel.** Import the repository as it is. `vercel.json` copies the page and its data to `public/` and serves that; nothing needs setting in the dashboard.
+**On Vercel.** Import the repository as it is. `tools/vercel.mjs` copies the page and its data to `public/`, which is what gets served; nothing needs setting in the dashboard. It also adds Vercel Web Analytics, which counts visits to the hosted page. The offline file and local copies don't have it.
 
 **GitHub Pages.** Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The site then runs from the repository as it is.
 
@@ -83,6 +83,7 @@ Touch screens get a stick and buttons.
 | `js/lang.js` | The two languages |
 | `data/` | Prepared map data, terrain, characters, sounds |
 | `tools/build-single.mjs` | Builds the single file |
+| `tools/vercel.mjs` | Prepares the hosted page |
 
 Add `?q=0`, `?q=1` or `?q=2` to the address for the smooth, standard or fine setting, `?fx=1` or `?fx=0` to switch the cinematic light on or off (it is on by default with a strong graphics card, and there is a switch in the menu), and `?lang=zh` to open in Chinese.
 
@@ -104,7 +105,7 @@ See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 **放到 GitHub Pages**：Settings → Pages → Deploy from a branch → 选 `main` 和 `/ (root)`。
 
-**部署到 Vercel**：直接导入仓库即可，设置都在 `vercel.json` 里。
+**部署到 Vercel**：直接导入仓库即可，设置都在 `vercel.json` 里。线上版带 Vercel 的访问统计，离线单文件和本地运行不带。
 
 **改完源码重新打包单文件**：`npm install`，再 `npm run build`。
 
