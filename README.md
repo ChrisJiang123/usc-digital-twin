@@ -28,6 +28,8 @@ npm start            # http://localhost:8080
 
 Any other static server works too, for example `python3 -m http.server 8080`.
 
+**On Vercel.** Import the repository as it is. `vercel.json` copies the page and its data to `public/` and serves that; nothing needs setting in the dashboard.
+
 **GitHub Pages.** Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The site then runs from the repository as it is.
 
 **Rebuild the single file** after changing the source:
@@ -99,6 +101,8 @@ See [THIRD_PARTY.md](THIRD_PARTY.md).
 **跑源码**：`npm start`，然后打开 http://localhost:8080 。
 
 **放到 GitHub Pages**：Settings → Pages → Deploy from a branch → 选 `main` 和 `/ (root)`。
+
+**部署到 Vercel**：直接导入仓库即可，设置都在 `vercel.json` 里。
 
 **改完源码重新打包单文件**：`npm install`，再 `npm run build`。
 
