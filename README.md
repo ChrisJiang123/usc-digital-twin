@@ -2,6 +2,8 @@
 
 A walkable 3D model of the University Park campus of the University of Southern California, in a browser tab. It opens in English; one press (the 中文 button or the `K` key) turns everything into Chinese, signs on the buildings included.
 
+**Open it: https://usc-digital-twin.vercel.app**
+
 An unofficial fan project, not connected with, authorised or endorsed by the university.
 
 [中文说明](#中文说明)
