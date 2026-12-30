@@ -1,7 +1,7 @@
 // Places you can visit. Positions follow USC's own map; g:[x,z] is campus-grid metres from Tommy Trojan, w:[x,z] is true east/south metres.
 import { Du } from './lang.js';
 export const PLACES = [
-  { id: 'tommy', zh: Du('特洛伊勇士像', 'Tommy Trojan'), en: 'Tommy Trojan', g: [0, 0], s: [11, 9], h: 7, o: .2, t: Du('1930 年落成的铜像，校园的中心。对手周时，学生会通宵守着它。', 'A bronze from 1930 at the heart of campus. In rivalry week students stand guard over it all night.') },
+  { id: 'tommy', zh: Du('特洛伊勇士像', 'Tommy Trojan'), en: 'Tommy Trojan', g: [0, 0], s: [11, 9], h: 7, o: .2, t: Du('1930 年落成的铜像，校园的中心。对手周时，学生会通宵守着它。这里的铜像是我们自己做的古希腊武士，不是原作的复制品。', 'A bronze from 1930 at the heart of campus. In rivalry week students stand guard over it all night. The bronze you see here is our own figure of an ancient Greek soldier, not a replica.') },
   { id: 'doheny', zh: Du('多希尼纪念图书馆', 'Doheny Memorial Library'), en: 'Doheny Memorial Library', g: [130, -35], s: [84, -24], h: 12, t: Du('1932 年建成，建筑师拉尔夫·亚当斯·克拉姆。隔着校友公园与博瓦德行政楼相望。', 'Built in 1932 to designs by Ralph Adams Cram. It faces Bovard across Alumni Park.') },
   { id: 'bovard', zh: Du('博瓦德行政楼', 'Bovard Administration Building'), en: 'Bovard Administration Building', g: [-14, -34], s: [15, -12], h: 24, t: Du('意大利罗曼式红砖塔楼，里面是诺里斯礼堂。1920 年前后落成。', 'An Italian Romanesque brick tower with Norris Auditorium inside, finished around 1920.') },
   { id: 'alumni', zh: Du('校友公园', 'Alumni Park'), en: 'Alumni Park', g: [72, -36], s: [48, -52], h: 3, t: Du('每年五月，毕业典礼的主会场就在这片草坪上。', 'Every May the main commencement ceremony takes place on this lawn.') },

@@ -28,6 +28,7 @@ import { liftDepth, softShadows } from './util.js';
 import { buildingMaterial } from './buildings.js';
 import { Post } from './post.js';
 import { Street } from './street.js';
+import { buildWarrior } from './warrior.js';
 
 setLang(lang.v, true); document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.langs button'); if (b) setLang(b.dataset.lang); });
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), TEST = Q.has('test');
@@ -43,7 +44,7 @@ const post = fxOn ? new Post(renderer, strong || quality > 1) : null; U.uPost.va
 const dpr = devicePixelRatio || 1, prTop = Q.has('pr') ? +Q.get('pr') : touch ? Math.min(dpr, [1.5, 2, 2.5][quality]) : strong && quality ? clamp(dpr * 2, 2, 2.5) : dpr >= 1.5 ? Math.min(dpr, [1.6, 2, 2.5][quality]) : [1, 1.5, 2][quality], prLow = Math.min(prTop, touch ? 1.15 : dpr >= 1.5 ? 1.4 : 1); let pr = prTop;
 const fit = () => { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 70 : 58; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
 const step = (t, p) => { $('#lt').textContent = t; $('#lb').style.width = p + '%'; return TEST ? Promise.resolve() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; const f = () => c.port2.postMessage(0); requestAnimationFrame(f); setTimeout(f, 250); }); };
-const sizes = { relief: 94e3, buildings: 723e3, ground: 1580e3, trees: 150e3, graphs: 99e3, props: 68e3, stars: 126e3, people: 19e3, sounds: 101e3 }; let got = 0; const total = Object.values(sizes).reduce((a, b) => a + b) + 4.3e6;
+const sizes = { relief: 94e3, buildings: 723e3, ground: 1580e3, trees: 150e3, graphs: 99e3, props: 68e3, stars: 126e3, people: 19e3, sounds: 101e3 }; let got = 0; const total = Object.values(sizes).reduce((a, b) => a + b) + 6.9e6;
 const load = async n => { const inl = document.getElementById('d-' + n); if (inl) { const v = JSON.parse(inl.textContent); inl.remove(); return v; } const r = await fetch(`data/${n}.json`); if (!r.ok) throw new Error(n + ' ' + r.status); const rd = r.body.getReader(), cs = []; for (;;) { const { done, value } = await rd.read(); if (done) break; cs.push(value); got += value.length; $('#lb').style.width = Math.min(40, got / total * 40) + '%'; } return JSON.parse(await new Blob(cs).text()); };
 
 // binary parts: inside the page as base64 when it is a single file, else fetched
@@ -52,13 +53,13 @@ const unzip = async u => { if (!window.DecompressionStream) throw new Error(tt('
 const picture = async u => { const b = new Blob([u], { type: 'image/webp' }); try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error(tt('人物贴图', 'people'))); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); im.src = 'data:image/webp;base64,' + btoa(t); }); } };
 
 async function boot() {
-  $('#lt').textContent = tt('下载校园数据', 'Downloading campus data'); const [rel, blds, ground, trees, graphs, propsL, stars, pmeta, sounds] = await Promise.all(Object.keys(sizes).map(load)); const pbin = await unzip(await bytes('people-bin', 'data/people.bin')), maps = await Promise.all(pmeta.avatars.map(async a => picture(await bytes('p-' + a.id, `data/p/${a.id}.webp`)))); const props = {}; for (const p of propsL) props[p.id] = p.d || p;
+  $('#lt').textContent = tt('下载校园数据', 'Downloading campus data'); const [rel, blds, ground, trees, graphs, propsL, stars, pmeta, sounds] = await Promise.all(Object.keys(sizes).map(load)); const wbin = bytes('warrior-bin', 'data/warrior.bin'), pbin = await unzip(await bytes('people-bin', 'data/people.bin')), maps = await Promise.all(pmeta.avatars.map(async a => picture(await bytes('p-' + a.id, `data/p/${a.id}.webp`)))); const props = {}; for (const p of propsL) props[p.id] = p.d || p;
   loadTerrain(await unzip(await bytes('terrain-bin', 'data/terrain.bin')), rel, (x, z) => x > -560 && x < 560 && z > -720 && z < 250); props.doors = rel.doors.map(d => [d[0], d[1], d[2], d[3]]);
   const env = new Env(renderer, scene); env.loadStars(stars);
   const s = env.sun.shadow; s.mapSize.setScalar([2048, 4096, 4096][quality]);
   await step(tt('铺设道路与草坪', 'Laying roads and lawns'), 44); const gr = buildGround(ground, graphs, props, blds, props.lamps); scene.add(gr.ground, gr.paint); const turf = new Lawn(gr.recs, blds, scene, quality, strong || Q.has("rich"));
   await step(tt('按真实轮廓砌起建筑', 'Raising the buildings on their real outlines'), 52); campusStyle(blds); const cityMat = buildingMaterial(), matP = buildingMaterial('r'), matA = buildingMaterial(0), steps = new Steps(rel, { land: matP, abs: matA }); scene.add(steps.group);
-  await step(tt('雕琢地标', 'Carving the landmarks'), 60); const lm = buildLandmarks(blds, cityMat, matA); turf.bare(lm.group.userData.trackRing); scene.add(lm.group, lm.bowl.F.mesh(gr.matL), lm.group.userData.paint.drape().mesh(gr.mat));
+  await step(tt('雕琢地标', 'Carving the landmarks'), 60); const lm = buildLandmarks(blds, cityMat, matA); scene.add(await buildWarrior(await wbin, unzip, picture, liftB(0, 0), quality)); turf.bare(lm.group.userData.trackRing); scene.add(lm.group, lm.bowl.F.mesh(gr.matL), lm.group.userData.paint.drape().mesh(gr.mat));
 
   // ---- collision: outlines in a 12 m grid
   const CELL = 12, grid = new Map(), solids = []; const addSolid = (p, h = 60) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); } const id = solids.push({ p, h }) - 1; for (let i = Math.floor((x0 - 1) / CELL); i <= (x1 + 1) / CELL; i++) for (let j = Math.floor((z0 - 1) / CELL); j <= (z1 + 1) / CELL; j++) { const k = i + ',' + j; grid.has(k) ? grid.get(k).push(id) : grid.set(k, [id]); } };

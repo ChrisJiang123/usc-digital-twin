@@ -7,7 +7,7 @@
 | Classroom numbers, seat counts, seating types | USC Room Finder | Published facts |
 | Terrain and most roof heights | USGS 3DEP lidar, Los Angeles County building data | Public data |
 | Stars | [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn | BSD 3-Clause, [text](licenses/d3-celestial.txt) |
-| Characters and their motion (`data/people.bin`, `data/people.json`, `data/p/`), reduced and re-packed | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT, [text](licenses/microsoft-rocketbox.txt) |
+| Characters and their motion (`data/people.bin`, `data/people.json`, `data/p/`), reduced and re-packed; the body under the armour of the bronze warrior (`data/warrior.bin`), posed and refined | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT, [text](licenses/microsoft-rocketbox.txt) |
 | Footsteps and interface sounds (`data/sounds.json`) | [Kenney](https://kenney.nl) | CC0 |
 | Rendering (`vendor/three.module.min.js`) | [three.js](https://threejs.org) r170 | MIT, [text](licenses/three.js.txt) |
 
