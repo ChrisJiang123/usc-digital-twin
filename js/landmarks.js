@@ -1,4 +1,5 @@
 // Hand-built landmarks. Campus pieces use the turned campus grid (metres from Tommy Trojan); Exposition Park uses true x/z.
+import { PLINTH } from './warrior.js';
 import { THREE, Geo, M, GRID, V3, rng, outset, triangulate, toWorld, clamp, lerp, smooth, inPoly } from './util.js';
 import { rim } from './buildings.js';
 import { GMesh, K } from './ground.js';
@@ -119,19 +120,10 @@ export function buildLandmarks(blds, mat, matA) {
     face(G, 'W', 141, -432, g => { g.mat(M.plaster, 0xeedbbd).arches(-46, 46, 0, 12.5, 4.2, .8, [...row(-34, 34, 11, 4.3, 0, 5.4), ...row(-34, 34, 22, 1.5, 9.4, 10.9)]); g.mat(M.roof, 0xa0968a).quad([-46, 12.4, 4.2], [46, 12.4, 4.2], [46, 12.4, 0], [-46, 12.4, 0]); g.mat(M.plain, 0xc58a55).box(-46, 12.1, 4, 46, 12.9, 4.5); g.mat(M.glow, 0xffd9a0).box(-34, 8.3, 4.2, 34, 8.6, 4.4); g.mat(M.plaster, pl); for (const s of [-1, 1]) { g.push().at(s * 40, 0, 1.5); g.block(-6.2, -6.2, 6.2, 6.2, 0, 21, M.plaster, 9, 9); g.arches(-6.3, 6.3, 0, 21, 6.6, .5, [[0, 3.4, 8, 14]]); g.mat(M.plain, 0x2e2a26).box(-1.7, 8, 6, 1.7, 15.7, 6.15); g.mat(M.plaster, 0xd9bd94).box(-6.7, 20.6, -6.7, 6.7, 21.4, 6.7); g.mat(M.plaster, pl).lathe([[5.2, 21.4], [5.2, 24.4]], 16); for (let i = 0; i < 8; i++) { const a = i * PI / 4; g.mat(M.plain, 0x2e2a26).bc(Math.sin(a) * 5.12, Math.cos(a) * 5.12, .9, .9, 21.9, 23.9); } g.mat(M.plain, 0xc7a367).lathe([[5.6, 24.3], [5.7, 24.8], [5.45, 26.4], [4.6, 28.4], [3.0, 30.4], [1.1, 31.9], [.25, 32.8], [.2, 34.4], [.001, 34.6]], 24); g.pop(); g.mat(M.plaster, pl); } });
     solidG(135, -478, 224, -386); solidG(150, -553, 222, -478); } add(G);
 
-  // ---- the plinth of the warrior (the bronze itself is in warrior.js): two steps, a base moulding, a die with sunk panels, a cornice
+  // ---- Tommy Trojan: figure, plinth and slab are in warrior.js; here only the small floods on the corners of the slab, and the ground nobody walks through
   tag = 'st';
-  G = campus(); { const LESS = .36, sides = fn => { for (let k = 0; k < 4; k++) { G.push().at(0, 0, 0, k * PI / 2); fn(k); G.pop(); } }, wide = (k, r) => k & 1 ? r : r - LESS, far = (k, r) => k & 1 ? r - LESS : r; // broader than deep: the front faces +x
-    const mould = P => sides(k => { for (let i = 0; i + 1 < P.length; i++) { const [r, y] = P[i], [q, h] = P[i + 1], w = wide(k, r), v = Math.max(0, wide(k, q)); G.quad([-w, y, far(k, r)], [w, y, far(k, r)], [v, h, Math.max(0, far(k, q))], [-v, h, Math.max(0, far(k, q))]); } });
-    const arc = (r, y, a, b, t0, t1, n) => Array.from({ length: n + 1 }, (_, i) => { const t = t0 + (t1 - t0) * i / n; return [r + a * Math.cos(t), y + b * Math.sin(t)]; }), GRAN = 0x9d9384;
-    G.mat(M.stone, 0xa39a8b); mould([[2.6, -.3], [2.6, .30], [2.56, .345], [2.02, .355], [2.02, .64], [1.98, .685], [1.60, .695]]);
-    G.mat(M.plain, GRAN); mould([[1.62, .69], [1.62, .80], ...arc(1.53, .885, .085, .075, -PI / 2, PI / 2, 7), [1.51, .985], ...arc(1.51, 1.12, .13, .125, -PI / 2, -PI, 6), [1.375, 1.13], [1.35, 1.15]]);
-    mould([[1.35, 2.70], [1.385, 2.72], [1.385, 2.755], ...arc(1.385, 2.90, .14, .135, -PI / 2, 0, 6), [1.555, 2.91], [1.58, 2.935], [1.58, 3.10], [1.60, 3.115], ...arc(1.565, 3.155, .045, .035, 0, PI / 2, 4), [1.53, 3.21], [1.50, 3.25]]); G.quad([-1.5 + LESS, 3.25, 1.5], [1.5 - LESS, 3.25, 1.5], [1.5 - LESS, 3.25, -1.5], [-1.5 + LESS, 3.25, -1.5]);
-    sides(k => { const X = wide(k, 1.35), y0 = 1.15, y1 = 2.70, x = X - .28, a = 1.40, b = 2.46, u = .045, q = .05, z = far(k, 1.35), Z = z - u; for (const [p0, p1, r0, r1] of [[-X, X, y0, a], [-X, X, b, y1], [-X, -x, a, b], [x, X, a, b]]) G.quad([p0, r0, z], [p1, r0, z], [p1, r1, z], [p0, r1, z]);
-      const o = [[-x, a], [x, a], [x, b], [-x, b]], i = [[-x + q, a + q], [x - q, a + q], [x - q, b - q], [-x + q, b - q]]; for (let j = 0; j < 4; j++) { const l = (j + 1) % 4; G.quad([...o[j], z], [...o[l], z], [...i[l], Z], [...i[j], Z]); } G.quad([...i[0], Z], [...i[1], Z], [...i[2], Z], [...i[3], Z]);
-      if (k === 1) { G.mat(M.plain, BRONZE); G.box(-.80, 1.56, Z, .80, 2.30, Z + .022); for (const [c0, c1, d0, d1] of [[-.80, .80, 1.56, 1.60], [-.80, .80, 2.26, 2.30], [-.80, -.76, 1.60, 2.26], [.76, .80, 1.60, 2.26]]) G.box(c0, d0, Z, c1, d1, Z + .036); for (const c of [-.70, .70]) for (const d of [1.66, 2.20]) { G.push().at(c, d, Z + .022); G.m.multiply(new THREE.Matrix4().makeRotationX(PI / 2)); G.lathe([[.028, 0], [.024, .012], [.001, .018]], 10); G.pop(); } G.mat(M.plain, GRAN); } });
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) { G.push().at(sx * (2.31 - LESS), .35, sz * 2.31, Math.atan2(-sx, -sz)); G.mat(M.plain, 0x2c2a27); G.box(-.10, 0, -.07, .10, .05, .07); G.box(-.085, .05, -.05, .085, .16, .035); G.mat(M.glow, 0xffdca8).quad([-.07, .065, .037], [.07, .065, .037], [.07, .15, .037], [-.07, .15, .037]); G.pop(); }
-    solidG(-2.62 + LESS, -2.62, 2.62 - LESS, 2.62); } add(G);
+  G = campus(); { const { SLAB, SX, SZ } = PLINTH, a = SZ - .10, b = SX - .10; for (const [sx, sz] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) { G.push().at(sx * a, SLAB, sz * b); G.mat(M.plain, 0x2c2a27).lathe([[.085, 0], [.085, .006], [.066, .007]], 20); G.mat(M.glow, 0xffdca8).lathe([[.066, .006], [.001, .006]], 20); G.pop(); }
+    solidG(-SZ, -SX, SZ, SX); } add(G);
   // small statues at their recorded spots: Village (Hecuba), Fairbanks, Armstrong, Traveler - all generic figures
   G = campus(); { const fig = (x, z, r, h, rob) => { G.push().at(x, 0, z, r); G.mat(M.stone, 0xcfc6b4).cyl(0, 0, 1.3, 0, h, 16); G.push().at(0, h, 0); person(G, rob); G.pop(); G.pop(); solidG(x - 1.2, z - 1.2, x + 1.2, z + 1.2); }; fig(-213, -497, 2.2, 2.6, 1.55); const [ax, az] = [-291.2, 156.5]; fig(ax, az, .4, .4, 1.0); fig(-231, -235.1, 0, 1.4, 1.0); } add(G);
 

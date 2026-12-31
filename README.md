@@ -18,9 +18,9 @@ An unofficial fan project, not connected with, authorised or endorsed by the uni
 | --- | --- |
 | ![Leavey Library](docs/leavey.jpg) | ![Campus bus](docs/shuttle.jpg) |
 
-| The warrior in the middle of campus |
+| Tommy Trojan |
 | --- |
-| ![Bronze warrior](docs/warrior.jpg) |
+| ![Tommy Trojan](docs/warrior.jpg) |
 
 ## Open it
 
@@ -68,7 +68,7 @@ Touch screens get a stick and buttons.
 - Windows and the design of the entrances follow the age and style of each building. They are not surveyed one by one.
 - The two bus lines, their stops and their hours are the ones the university publishes (looked up in December 2026). Between stops the buses take the shortest way over the real streets, stops beyond the edge of the map are left out, and here they run all day.
 - The outside of Leavey Library is modelled by hand from its surveyed outline, the aerial photograph and published photographs.
-- People and their lines are invented. The bronze warrior in the middle of campus is an original figure of an ancient Greek soldier, not a replica of the statue that stands there; the other statues are generic shapes.
+- People and their lines are invented. Tommy Trojan is modelled by hand after photographs of Roger Noble Burnham's bronze of 1930 and its plinth, at real size; the university's seal on the front is replaced by a laurel and torch of our own, and the relief of running men, the back and the details no photograph showed are our reading of written descriptions. The other statues are generic shapes.
 
 ## Layout
 
@@ -83,7 +83,7 @@ Touch screens get a stick and buttons.
 | `js/plan.js`, `rooms.js`, `rooms2.js`, `campus.js`, `furn.js`, `inside.js`, `visit.js` | Interiors |
 | `js/people.js`, `social.js`, `player.js`, `travel.js`, `life.js`, `wild.js` | People, movement, routes, the two bus lines, everyday things |
 | `js/leavey.js` | Leavey Library, its terrace and the pool |
-| `js/warrior.js`, `data/warrior.bin` | The bronze warrior: a light mesh in three grades with the relief of a 3.9-million-triangle model baked into textures |
+| `js/warrior.js`, `data/warrior.bin` | Tommy Trojan on his plinth: a light mesh in three grades with the relief of a 3-million-triangle model baked into textures, and the reliefs and lettering of the plinth |
 | `js/mapview.js` | The big map |
 | `js/lang.js` | The two languages |
 | `data/` | Prepared map data, terrain, characters, sounds |
@@ -118,6 +118,6 @@ See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 楼的轮廓、门的位置、花坛和 4,600 多棵树来自公开测绘数据，地面起伏来自 USGS 2023 年激光测高，道路和步道按测得的坡度找平。20 栋教学楼里 211 间教室的房号、座位数和座椅类型是真实的，但教室在楼层里的位置和其余房间由程序排布，不是真实平面图。窗户和入口造型按每栋楼的年代和风格生成，不是逐个测绘。街名和有红绿灯的路口来自 OpenStreetMap，车、校车和行人都会看灯，灯的时长是估的。两条校车线的站点和时刻是学校公布的（2026 年 12 月查），站与站之间按真实街道取最短的走法，伸到地图外面的几站没有画，这里的车全天都跑。利维图书馆的外观照测绘轮廓、航拍图和公开照片手工重做。
 
-校园中心的铜武士是原创的古希腊武士，不是真实那尊的复制品。
+校园中心的特洛伊勇士像按真实尺寸、照着罗杰·诺布尔·伯纳姆 1930 年的原作照片手工建模；石座正面的校徽圆章换成了自己画的月桂和火炬，跑步浮雕、背面和照片里看不清的细节是按文字资料推想的。
 
 菜单里有「电影感光影」开关，显卡够强时默认打开；也可以在地址后面加 `?fx=1` 或 `?fx=0`。

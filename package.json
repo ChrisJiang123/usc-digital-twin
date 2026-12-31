@@ -1,6 +1,6 @@
 {
   "name": "usc-digital-twin",
-  "version": "5.5.0",
+  "version": "5.6.0",
   "private": true,
   "type": "module",
   "description": "A walkable 3D model of USC's University Park campus for the browser. Unofficial fan project.",
